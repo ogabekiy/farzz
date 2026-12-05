@@ -38,6 +38,20 @@ function getAmoBaseUrl(subdomain) {
   return `https://${cleanSubdomain}.amocrm.ru`;
 }
 
+async function fetchWithTimeout(url, options, timeoutMs = 10000) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    return await fetch(url, {
+      ...options,
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 /**
  * amoCRM response'ni xavfsiz parse qilish
  */
@@ -49,20 +63,6 @@ async function parseAmoResponse(response) {
       data: null,
       raw: "",
     };
-  }
-
-  async function fetchWithTimeout(url, options, timeoutMs = 10000) {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-
-    try {
-      return await fetch(url, {
-        ...options,
-        signal: controller.signal,
-      });
-    } finally {
-      clearTimeout(timeoutId);
-    }
   }
 
   try {
