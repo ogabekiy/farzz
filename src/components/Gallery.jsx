@@ -85,6 +85,7 @@ export default function Home() {
                 src={category.image || "/placeholder.svg"}
                 alt={category.title}
                 fill
+                loading="lazy"
                 className="object-cover transition-transform duration-500 group-hover:scale-110"
                 sizes="(max-width: 768px) 100vw, 50vw"
               />

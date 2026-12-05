@@ -48,6 +48,7 @@ export default function AboutPage() {
                 alt="FARZZ GROUP Logo"
                 width={200}
                 height={200}
+                loading="lazy"
                 className="mb-4"
               />
             </motion.div>

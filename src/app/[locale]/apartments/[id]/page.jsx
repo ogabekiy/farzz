@@ -122,18 +122,32 @@ export default function OneApartment({ params: paramsPromise }) {
                       alt={`Apartment Image ${i + 1}`}
                       width={1280}
                       height={720}
+                      loading="lazy"
+                      sizes="(max-width: 1024px) 100vw, 66vw"
                       className="object-cover w-full h-full"
                     />
                   </SwiperSlide>
                 ))}
                 {videos.map((vid, i) => (
                   <SwiperSlide key={`vid-${i}`}>
-                    <iframe
-                      src={vid}
-                      className="w-full h-full"
-                      allow="autoplay; encrypted-media"
-                      allowFullScreen
-                    />
+                    {selectedMedia.type === 'video' && selectedMedia.src === vid ? (
+                      <iframe
+                        src={vid}
+                        className="w-full h-full"
+                        allow="autoplay; encrypted-media"
+                        loading="lazy"
+                        allowFullScreen
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleSelect(vid, 'video', i + images.length)}
+                        className="flex h-full w-full items-center justify-center bg-gray-900"
+                        aria-label="Play apartment video"
+                      >
+                        <PlayCircle className="h-16 w-16 text-white" />
+                      </button>
+                    )}
                   </SwiperSlide>
                 ))}
                 <div className="swiper-button-prev-main"></div>
@@ -164,6 +178,8 @@ export default function OneApartment({ params: paramsPromise }) {
                       alt={`Thumbnail ${i + 1}`}
                       width={150}
                       height={90}
+                      loading="lazy"
+                      sizes="150px"
                       className={`rounded-lg cursor-pointer hover:scale-105 transition-transform duration-300 object-cover h-20 ${
                         selectedMedia.src === img && selectedMedia.type === 'image'
                           ? 'border-4 border-blue-500 scale-105'

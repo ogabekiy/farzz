@@ -32,7 +32,7 @@ const Footer = () => {
           {/* Company Logo and Description */}
           <div className="space-y-4">
             <Link href="/" className="flex items-center space-x-2">
-              <Image src={'/logopng.png'} width={80} height={80} alt='logo' />
+              <Image src={'/logopng.png'} width={80} height={80} loading="lazy" alt='logo' />
               <span className="text-2xl font-bold">Farzz Group</span>
             </Link>
             <p className="text-gray-400 text-sm">

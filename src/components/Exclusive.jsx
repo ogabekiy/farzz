@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import apartments from '@/data/apartments.json';
 import Image from 'next/image';
@@ -10,7 +10,6 @@ import Link from 'next/link';
 export default function Exclusive() {
   const locale = useLocale();
   const [visibleCount, setVisibleCount] = useState(6);
-  const loadMoreRef = useRef(null);
 
   const t = useTranslations("Exclusive");
 
@@ -19,22 +18,9 @@ export default function Exclusive() {
     ...item.language_versions[locale],
   })); 
 
-  useEffect(() => {
-    const target = loadMoreRef.current;
-    if (!target || visibleCount >= localized.length) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisibleCount((current) => Math.min(current + 6, localized.length));
-        }
-      },
-      { rootMargin: '300px' }
-    );
-
-    observer.observe(target);
-    return () => observer.disconnect();
-  }, [localized.length, visibleCount]);
+  const loadMore = () => {
+    setVisibleCount((current) => Math.min(current + 6, localized.length));
+  };
 
   return (
     <section className="py-12 px-4 max-w-screen-xl mx-auto">
@@ -56,6 +42,8 @@ export default function Exclusive() {
                       height={400}
                       src={image}
                       alt={`Apartment ${apartment.id}`}
+                      loading="lazy"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                       className="w-full h-64 object-cover hover:scale-105 transition-transform duration-300"
                     />
                   </Link>
@@ -110,7 +98,13 @@ export default function Exclusive() {
       </div>
 
       {visibleCount < localized.length && (
-        <div ref={loadMoreRef} className="h-10" aria-hidden="true" />
+        <button
+          type="button"
+          onClick={loadMore}
+          className="mx-auto mt-10 block rounded-full bg-[#174d99] px-8 py-3 text-white transition-colors hover:bg-[#1a6de0]"
+        >
+          {t("see_more")}...
+        </button>
       )}
     </section>
   );

@@ -94,12 +94,6 @@ export default function CallbackModal({
 
       const fullPhone = `${countryCode} ${phone}`.trim();
 
-      console.log("Sending to amoCRM:", {
-        name,
-        phone: fullPhone,
-        message,
-      });
-
       // ==========================================
       // FACEBOOK PIXEL
       // ==========================================
@@ -110,27 +104,32 @@ export default function CallbackModal({
       // SEND TO NEXT.JS API
       // ==========================================
 
-      const response = await fetch("/api/amocrm", {
-        method: "POST",
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 15000);
 
-        headers: {
-          "Content-Type": "application/json",
-        },
-
-        body: JSON.stringify({
-          name: name.trim(),
-          phone: fullPhone,
-          message: message.trim(),
-        }),
-      });
+      let response;
+      try {
+        response = await fetch("/api/amocrm", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name: name.trim(),
+            phone: fullPhone,
+            message: message.trim(),
+          }),
+          signal: controller.signal,
+        });
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
 
       // ==========================================
       // RESPONSE
       // ==========================================
 
       const result = await response.json();
-
-      console.log("amoCRM result:", result);
 
       // ==========================================
       // ERROR

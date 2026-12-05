@@ -51,6 +51,20 @@ async function parseAmoResponse(response) {
     };
   }
 
+  async function fetchWithTimeout(url, options, timeoutMs = 10000) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      return await fetch(url, {
+        ...options,
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
   try {
     return {
       data: JSON.parse(text),
@@ -119,14 +133,6 @@ export async function POST(request) {
     const phone = body?.phone?.trim();
     const message = body?.message?.trim();
 
-    console.log("=================================");
-    console.log("WEBSITE FORM");
-    console.log("=================================");
-    console.log("Name:", name);
-    console.log("Phone:", phone);
-    console.log("Message:", message);
-    console.log("=================================");
-
     // ==========================================
     // 2. VALIDATION
     // ==========================================
@@ -177,7 +183,6 @@ export async function POST(request) {
     } else {
       try {
         const leadUrl = `${baseUrl}/api/v4/leads/complex`;
-        console.log("amoCRM Lead URL:", leadUrl);
 
         const lead = {
           name: `Website lead - ${name}`,
@@ -201,7 +206,7 @@ export async function POST(request) {
           },
         };
 
-        const leadResponse = await fetch(leadUrl, {
+        const leadResponse = await fetchWithTimeout(leadUrl, {
           method: "POST",
           headers: {
             Authorization: `Bearer ${token}`,
@@ -211,14 +216,8 @@ export async function POST(request) {
           body: JSON.stringify([lead]),
         });
 
-        const { data: parsedLeadData, raw: leadRaw } = await parseAmoResponse(leadResponse);
+        const { data: parsedLeadData } = await parseAmoResponse(leadResponse);
         leadData = parsedLeadData;
-
-        console.log("=================================");
-        console.log("AMOCRM LEAD RESPONSE");
-        console.log("Status:", leadResponse.status);
-        console.log("Response:", leadRaw);
-        console.log("=================================");
 
         if (!leadResponse.ok) {
           amoError =
@@ -245,7 +244,7 @@ export async function POST(request) {
               },
             };
 
-            const noteResponse = await fetch(noteUrl, {
+            const noteResponse = await fetchWithTimeout(noteUrl, {
               method: "POST",
               headers: {
                 Authorization: `Bearer ${token}`,
@@ -280,10 +279,6 @@ export async function POST(request) {
 
       await sendMessageToAdmin(name, phone, message, extraNote);
       telegramSent = true;
-      console.log("=================================");
-      console.log("TELEGRAM SUCCESS");
-      console.log("Telegram xabar muvaffaqiyatli yuborildi");
-      console.log("=================================");
     } catch (tError) {
       telegramError = tError?.message || "Telegramga yuborib bo'lmadi";
       console.error("=================================");

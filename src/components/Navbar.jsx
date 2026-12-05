@@ -131,7 +131,7 @@ export default function Navbar() {
 
       <div className="container mx-auto px-4 py-3 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2">
-          <Image src="/logopng.png" alt="Logo" width={40} height={40} className="sm:w-14 sm:h-14 object-fill" />
+          <Image src="/logopng.png" alt="Logo" width={40} height={40} loading="eager" className="sm:w-14 sm:h-14 object-fill" />
           <div className="flex flex-col">
             <span className="font-bold text-base sm:text-lg uppercase">FARZZ GROUP</span>
             <span className="text-xs">Real Estate in Turkey</span>

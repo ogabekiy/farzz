@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Youtube } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -45,6 +45,7 @@ const videos = [
 
 const VideoSlider = () => {
   const sliderRef = useRef(null);
+  const [activeVideo, setActiveVideo] = useState(null);
 
   const t = useTranslations('Videos');
 
@@ -101,14 +102,25 @@ const VideoSlider = () => {
                   md:w-[32%] /* Desktopda 3 ta video uchun */
                 `}
               >
-                <div className="aspect-video">
-                  <iframe
-                    src={`https://drive.google.com/file/d/${video.id}/preview`}
-                    allow="autoplay"
-                    loading="lazy"
-                    allowFullScreen
-                    className="w-full h-full"
-                  ></iframe>
+                <div className="aspect-video bg-gray-900">
+                  {activeVideo === video.id ? (
+                    <iframe
+                      src={`https://drive.google.com/file/d/${video.id}/preview`}
+                      allow="autoplay"
+                      loading="lazy"
+                      allowFullScreen
+                      className="w-full h-full"
+                    ></iframe>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setActiveVideo(video.id)}
+                      className="flex h-full w-full items-center justify-center bg-[#174d99]/10"
+                      aria-label={`Play ${video.title}`}
+                    >
+                      <Youtube className="h-12 w-12 text-red-600" />
+                    </button>
+                  )}
                 </div>
                 {/* <div className="p-3 text-center sketch-text">{video.title}</div> */}
               </div>

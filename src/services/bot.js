@@ -28,18 +28,26 @@ export async function sendMessageToAdmin(name, phone, message, extraNote = "") {
 
   try {
     const responses = await Promise.all(
-      CHAT_IDS.map((chatId) =>
-        fetch(url, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            chat_id: chatId,
-            text,
-          }),
-        })
-      )
+      CHAT_IDS.map(async (chatId) => {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+        try {
+          return await fetch(url, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              chat_id: chatId,
+              text,
+            }),
+            signal: controller.signal,
+          });
+        } finally {
+          clearTimeout(timeoutId);
+        }
+      })
     );
 
     const successful = responses.filter((response) => response.ok);

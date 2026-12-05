@@ -127,6 +127,8 @@ export default function AllApartments() {
                             height={400}
                             src={img}
                             alt={`Apartment ${apartment.id}`}
+                            loading="lazy"
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                             className="w-full h-64 object-cover hover:scale-105 transition-transform duration-300"
                           />
                         </Link>

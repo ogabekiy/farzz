@@ -38,6 +38,8 @@ function ApartmentCard({ apartment }) {
         alt={apartment.title}
         width={400}
         height={250}
+        loading="lazy"
+        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
         className="w-full h-48 object-cover"
       />
 
